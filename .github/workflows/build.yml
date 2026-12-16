@@ -1,0 +1,48 @@
+name: Compilar NoteX
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Pruebas
+        run: dotnet test tests/NoteX.Core.Tests -c Release
+
+      - name: Crear NoteX.exe
+        run: >
+          dotnet publish src/NoteX.App/NoteX.App.csproj -c Release -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:PublishReadyToRun=true
+          -p:DebugType=none
+          -o publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoteX-windows
+          path: publish/NoteX.exe
+          retention-days: 30
+
+      - name: Prueba de arranque
+        shell: pwsh
+        run: ./build/smoke-test.ps1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: screenshots/
+          retention-days: 14

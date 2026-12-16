@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <!-- Sin usings implícitos: WPF y WinForms comparten nombres (Application, Clipboard...). -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>NoteX.App</RootNamespace>
+    <AssemblyName>NoteX</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>NoteX</Product>
+    <Version>0.1.0</Version>
+    <!-- WFAC010 es un aviso de WinForms; en una app WPF el manifiesto es la forma correcta de declarar los DPI. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NoteX.Core\NoteX.Core.csproj" />
+  </ItemGroup>
+</Project>
