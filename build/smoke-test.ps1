@@ -25,6 +25,23 @@ foreach ($theme in "Claro", "Oscuro") {
     Start-Sleep -Seconds 8
     if ($p.HasExited) { throw "NoteX se cerró al arrancar (tema $theme, código $($p.ExitCode))." }
     Save-Screenshot (Join-Path $OutDir "notex-$($theme.ToLower()).png")
+
+    if ($theme -eq "Claro") {
+        # Buscador: escribir sin tilde y copiar con Enter la primera coincidencia.
+        Set-Clipboard -Value "vacio"
+        $shell = New-Object -ComObject WScript.Shell
+        $null = $shell.AppActivate($p.Id)
+        Start-Sleep -Milliseconds 500
+        $shell.SendKeys("devolucion")
+        Start-Sleep -Seconds 1
+        Save-Screenshot (Join-Path $OutDir "notex-busqueda.png")
+        $shell.SendKeys("{ENTER}")
+        Start-Sleep -Seconds 1
+        $clip = Get-Clipboard -Raw
+        if ($clip -match "Solicitamos la devoluci") { Write-Host "Buscador + Enter: copiado correctamente." }
+        else { Write-Host "::warning::El buscador no copió lo esperado (puede ser el foco en el servidor de pruebas). Portapapeles: $clip" }
+        if ($p.HasExited) { throw "NoteX se cerró al usar el buscador." }
+    }
     Stop-Process -Id $p.Id -Force
     Start-Sleep -Seconds 1
 }

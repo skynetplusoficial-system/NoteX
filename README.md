@@ -6,18 +6,20 @@ Hecho con C# y WPF (.NET 8).
 
 ## Estado
 
-**Paso 1 de la versión 1: ventana y lista.**
+**Versión 1: pasos 1 (ventana y lista) y 2 (buscador) terminados.**
 
 - Panel anclado al borde derecho de la pantalla, a toda la altura (respeta la barra de tareas).
 - Tarjetas de colores con título, vista previa y botón para desplegar el texto completo.
 - Pestañas de carpetas con contador.
 - Clic en una tarjeta (o en su botón de copiar) → el texto se copia al portapapeles y aparece un aviso.
 - Siempre visible (📌), tema claro y oscuro: se recuerdan al cerrar.
-- **Ctrl+Alt+Espacio** muestra u oculta el panel desde cualquier programa. **Esc** lo oculta.
+- **Ctrl+Alt+Espacio** muestra u oculta el panel desde cualquier programa.
 - Icono en la bandeja del sistema: clic para mostrar u ocultar; clic derecho para "Siempre visible" y "Salir de NoteX".
+- **Buscador** arriba, con el cursor ya dentro al abrir: filtra al instante por título y texto, sin distinguir mayúsculas ni tildes, con varias palabras a la vez. Resalta las coincidencias y pone primero las que coinciden en el título. Las pestañas muestran cuántas coincidencias hay en cada carpeta.
+- Teclado: **↑ ↓** elegir tarjeta, **Enter** copiar, **Esc** borrar la búsqueda (y si está vacía, ocultar), **Ctrl+F** ir al buscador. Escribir en cualquier parte del panel escribe en el buscador.
 - Por ahora usa plantillas de ejemplo; el guardado de plantillas propias llega en el paso 3.
 
-Pendiente: buscador (paso 2), crear/editar/mover/borrar con guardado (paso 3), importar TXT (paso 4), copias de seguridad y arranque con Windows (paso 5).
+Pendiente: crear/editar/mover/borrar con guardado (paso 3), importar TXT (paso 4), copias de seguridad y arranque con Windows (paso 5).
 
 ## Descargar y probar
 

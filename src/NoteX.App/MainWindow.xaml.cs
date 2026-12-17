@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,6 +22,7 @@ public partial class MainWindow : Window
     private const string GlyphCheck = "\uE73E";
     private const string GlyphError = "\uE783";
 
+    private readonly MainViewModel _vm;
     private readonly AppSettings _settings;
     private readonly Action _saveSettings;
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(1.6) };
@@ -39,6 +41,7 @@ public partial class MainWindow : Window
         _settings = settings;
         _saveSettings = saveSettings;
         InitializeComponent();
+        _vm = viewModel;
         DataContext = viewModel;
         Icon = AppIcon.ImageSource;
 
@@ -69,6 +72,15 @@ public partial class MainWindow : Window
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
         SetForegroundWindow(new WindowInteropHelper(this).Handle);
+        // El cursor queda en el buscador, con el texto anterior seleccionado: basta con escribir.
+        Dispatcher.BeginInvoke(FocusSearch, DispatcherPriority.Input);
+    }
+
+    private void FocusSearch()
+    {
+        SearchBox.Focus();
+        Keyboard.Focus(SearchBox);
+        SearchBox.SelectAll();
     }
 
     public void HidePanel()
@@ -93,15 +105,69 @@ public partial class MainWindow : Window
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(DockRight);
 
+    // ---------- Teclado ----------
+
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        if (e.Key == Key.Escape)
+        var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+        switch (e.Key)
         {
-            HidePanel();
+            case Key.Escape:
+                // Primero borra la búsqueda; si ya está vacía, oculta el panel.
+                if (_vm.SearchText.Length > 0) ClearSearch();
+                else HidePanel();
+                e.Handled = true;
+                return;
+            case Key.Down:
+                SelectAndReveal(_vm.MoveSelection(+1));
+                e.Handled = true;
+                return;
+            case Key.Up:
+                SelectAndReveal(_vm.MoveSelection(-1));
+                e.Handled = true;
+                return;
+            case Key.Enter:
+                var item = _vm.SelectedItem ?? _vm.Items.FirstOrDefault();
+                if (item is not null) Copy(item);
+                e.Handled = true;
+                return;
+            case Key.F when ctrl:
+                FocusSearch();
+                e.Handled = true;
+                return;
+        }
+        base.OnPreviewKeyDown(e);
+    }
+
+    /// <summary>Si se escribe con el foco fuera del buscador, el texto va al buscador.</summary>
+    protected override void OnPreviewTextInput(TextCompositionEventArgs e)
+    {
+        if (!SearchBox.IsKeyboardFocusWithin && e.Text.Length > 0 && !char.IsControl(e.Text[0]))
+        {
+            SearchBox.Focus();
+            SearchBox.SelectedText = e.Text;
+            SearchBox.CaretIndex = SearchBox.SelectionStart + SearchBox.SelectionLength;
+            SearchBox.SelectionLength = 0;
             e.Handled = true;
             return;
         }
-        base.OnPreviewKeyDown(e);
+        base.OnPreviewTextInput(e);
+    }
+
+    private void ClearSearch_Click(object sender, RoutedEventArgs e) => ClearSearch();
+
+    private void ClearSearch()
+    {
+        _vm.SearchText = "";
+        FocusSearch();
+    }
+
+    /// <summary>Hace visible la tarjeta seleccionada desplazando la lista si hace falta.</summary>
+    private void SelectAndReveal(TemplateItem? item)
+    {
+        if (item is null) return;
+        if (CardList.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement container)
+            container.BringIntoView(new Rect(0, -8, container.ActualWidth, container.ActualHeight + 16));
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -179,6 +245,7 @@ public partial class MainWindow : Window
 
     private void Copy(TemplateItem item)
     {
+        _vm.SelectedItem = item;
         if (!ClipboardHelper.TrySetText(item.Content))
         {
             ShowToast("No se pudo copiar. Inténtalo de nuevo.", isError: true);

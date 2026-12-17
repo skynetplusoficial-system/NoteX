@@ -35,4 +35,7 @@
   <SolidColorBrush x:Key="CardMoradoStripe" Color="#8B5CF6"/>
   <SolidColorBrush x:Key="CardNaranjaBg" Color="#36251A"/>
   <SolidColorBrush x:Key="CardNaranjaStripe" Color="#F97316"/>
+  <SolidColorBrush x:Key="SearchBg" Color="#22262F"/>
+  <SolidColorBrush x:Key="HighlightBg" Color="#CA8A04"/>
+  <SolidColorBrush x:Key="HighlightText" Color="#FFFFFF"/>
 </ResourceDictionary>

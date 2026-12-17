@@ -12,7 +12,7 @@
     <AssemblyName>NoteX</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>NoteX</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- WFAC010 es un aviso de WinForms; en una app WPF el manifiesto es la forma correcta de declarar los DPI. -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
